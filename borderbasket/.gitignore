@@ -1,0 +1,14 @@
+# Logs
+logs/
+*.log
+
+# Database
+*.db
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Environment
+.env

@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: borderbasket-api
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: cd /opt/render/project/src && python -m uvicorn gateway.main:app --host 0.0.0.0 --port $PORT
+    envVars:
+      - key: PYTHONPATH
+        value: /opt/render/project/src
+      - key: DATABASE_URL
+        value: sqlite+aiosqlite:///./borderbasket.db
+      - key: SECRET_KEY
+        generateValue: true
+      - key: ENVIRONMENT
+        value: production

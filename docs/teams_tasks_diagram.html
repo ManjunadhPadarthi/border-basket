@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BorderBasket — Teams & Tasks Diagram</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 40px 24px;
+    min-height: 100vh;
+  }
+  h1 {
+    text-align: center;
+    font-size: 2rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    background: linear-gradient(135deg, #60a5fa, #5ac02f, #f472b6);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+  .subtitle {
+    text-align: center;
+    color: #94a3b8;
+    font-size: 0.95rem;
+    margin-bottom: 48px;
+  }
+
+  /* ── Team Section ── */
+  .team-section {
+    max-width: 1100px;
+    margin: 0 auto 56px;
+  }
+  .team-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  .team-header h2 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #f1f5f9;
+  }
+  .team-badge {
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    padding: 3px 10px;
+    border-radius: 999px;
+    color: #fff;
+  }
+
+  /* ── Agent Cards ── */
+  .agents-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .agent-card {
+    border-radius: 14px;
+    padding: 20px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+  }
+  .agent-card:hover { transform: translateY(-4px); box-shadow: 0 8px 30px rgba(0,0,0,0.35); }
+  .agent-card .icon { font-size: 1.6rem; margin-bottom: 8px; }
+  .agent-card .name { font-weight: 700; font-size: 1rem; margin-bottom: 2px; }
+  .agent-card .role { font-size: 0.78rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; opacity: 0.85; margin-bottom: 10px; }
+  .agent-card ul { list-style: none; padding: 0; }
+  .agent-card li {
+    font-size: 0.8rem;
+    line-height: 1.55;
+    padding-left: 14px;
+    position: relative;
+    color: rgba(255,255,255,0.82);
+  }
+  .agent-card li::before {
+    content: '▸';
+    position: absolute;
+    left: 0;
+    opacity: 0.6;
+  }
+
+  /* Card colors */
+  .card-blue    { background: linear-gradient(135deg, #1e3a5f, #1e40af); }
+  .card-purple  { background: linear-gradient(135deg, #3b1f6e, #6d28d9); }
+  .card-emerald { background: linear-gradient(135deg, #064e3b, #059669); }
+  .card-amber   { background: linear-gradient(135deg, #78350f, #d97706); }
+  .card-rose    { background: linear-gradient(135deg, #881337, #e11d48); }
+  .card-cyan    { background: linear-gradient(135deg, #164e63, #0891b2); }
+
+  /* ── Arrow connector ── */
+  .connector {
+    text-align: center;
+    margin: 8px 0 24px;
+    font-size: 1.6rem;
+    color: #475569;
+    line-height: 1;
+  }
+
+  /* ── Phase Section ── */
+  .phase-section {
+    max-width: 1100px;
+    margin: 0 auto 48px;
+    border-radius: 16px;
+    padding: 28px 28px 24px;
+    position: relative;
+  }
+  .phase-section::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 16px;
+    border: 1px solid rgba(255,255,255,0.08);
+    pointer-events: none;
+  }
+  .phase-title {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 20px;
+    flex-wrap: wrap;
+  }
+  .phase-title h3 {
+    font-size: 1.15rem;
+    font-weight: 700;
+  }
+  .phase-timeline {
+    font-size: 0.75rem;
+    font-weight: 600;
+    padding: 3px 12px;
+    border-radius: 999px;
+    background: rgba(255,255,255,0.1);
+    color: #cbd5e1;
+  }
+
+  /* ── Service Cards ── */
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+    gap: 14px;
+  }
+  .service-card {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(255,255,255,0.07);
+    border-radius: 12px;
+    padding: 16px 18px;
+    transition: background 0.2s;
+  }
+  .service-card:hover { background: rgba(255,255,255,0.08); }
+  .service-card .svc-name {
+    font-weight: 700;
+    font-size: 0.92rem;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .service-card .svc-name .svc-icon { font-size: 1.1rem; }
+  .service-card .tag {
+    display: inline-block;
+    font-size: 0.62rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    padding: 2px 7px;
+    border-radius: 4px;
+    margin-left: 4px;
+  }
+  .tag-new  { background: #065f46; color: #6ee7b7; }
+  .tag-ext  { background: #713f12; color: #fde68a; }
+  .service-card ul { list-style: none; padding: 0; }
+  .service-card li {
+    font-size: 0.78rem;
+    line-height: 1.6;
+    color: #94a3b8;
+    padding-left: 14px;
+    position: relative;
+  }
+  .service-card li::before {
+    content: '•';
+    position: absolute;
+    left: 0;
+    color: #475569;
+  }
+
+  /* Phase backgrounds */
+  .phase-mvp    { background: rgba(37, 99, 235, 0.08); }
+  .phase-trust  { background: rgba(139, 92, 246, 0.08); }
+  .phase-scale  { background: rgba(234, 88, 12, 0.08); }
+  .phase-growth { background: rgba(16, 185, 129, 0.08); }
+
+  .phase-mvp    .phase-title h3 { color: #60a5fa; }
+  .phase-trust  .phase-title h3 { color: #a78bfa; }
+  .phase-scale  .phase-title h3 { color: #fb923c; }
+  .phase-growth .phase-title h3 { color: #34d399; }
+
+  /* ── Legend ── */
+  .legend {
+    max-width: 1100px;
+    margin: 0 auto 40px;
+    display: flex;
+    gap: 24px;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+  .legend-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.8rem;
+    color: #94a3b8;
+  }
+  .legend-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+  }
+
+  /* ── Workflow Arrow Strip ── */
+  .workflow-strip {
+    max-width: 1100px;
+    margin: 0 auto 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    flex-wrap: wrap;
+  }
+  .workflow-step {
+    display: flex;
+    align-items: center;
+    gap: 0;
+  }
+  .workflow-box {
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-size: 0.82rem;
+    font-weight: 600;
+    white-space: nowrap;
+    text-align: center;
+    line-height: 1.3;
+  }
+  .workflow-arrow {
+    color: #475569;
+    font-size: 1.3rem;
+    margin: 0 4px;
+  }
+  .wb-blue   { background: rgba(37,99,235,0.25); color: #93c5fd; border: 1px solid rgba(37,99,235,0.35); }
+  .wb-purple { background: rgba(139,92,246,0.25); color: #c4b5fd; border: 1px solid rgba(139,92,246,0.35); }
+  .wb-green  { background: rgba(5,150,105,0.25);  color: #6ee7b7; border: 1px solid rgba(5,150,105,0.35); }
+  .wb-amber  { background: rgba(217,119,6,0.25);  color: #fde68a; border: 1px solid rgba(217,119,6,0.35); }
+  .wb-rose   { background: rgba(225,29,72,0.25);   color: #fda4af; border: 1px solid rgba(225,29,72,0.35); }
+</style>
+</head>
+<body>
+
+<h1>BorderBasket — Teams & Tasks</h1>
+<p class="subtitle">P2P Cross-Border Marketplace &middot; MetaGPT AI Agent Team &middot; 4-Phase Build Plan</p>
+
+<!-- ── Workflow Pipeline ── -->
+<div class="workflow-strip">
+  <div class="workflow-step">
+    <div class="workflow-box wb-blue">Alice<br><small>PRD</small></div>
+    <span class="workflow-arrow">&#10132;</span>
+  </div>
+  <div class="workflow-step">
+    <div class="workflow-box wb-purple">Bob<br><small>Architecture</small></div>
+    <span class="workflow-arrow">&#10132;</span>
+  </div>
+  <div class="workflow-step">
+    <div class="workflow-box wb-amber">Eve<br><small>Task Breakdown</small></div>
+    <span class="workflow-arrow">&#10132;</span>
+  </div>
+  <div class="workflow-step">
+    <div class="workflow-box wb-green">Alex<br><small>Implementation</small></div>
+    <span class="workflow-arrow">&#10132;</span>
+  </div>
+  <div class="workflow-step">
+    <div class="workflow-box wb-rose">Edward<br><small>QA & Testing</small></div>
+  </div>
+</div>
+
+<!-- ── Agent Team ── -->
+<div class="team-section">
+  <div class="team-header">
+    <h2>MetaGPT Agent Team</h2>
+    <span class="team-badge" style="background:#2563eb;">AI-Powered</span>
+    <span class="team-badge" style="background:#7c3aed;">Led by Mike</span>
+  </div>
+
+  <div class="agents-grid">
+    <div class="agent-card card-blue">
+      <div class="icon">👤</div>
+      <div class="name">Mike</div>
+      <div class="role">Team Leader</div>
+      <ul>
+        <li>Manages the full team</li>
+        <li>Routes tasks to agents</li>
+        <li>Tracks progress</li>
+        <li>Coordinates phases</li>
+      </ul>
+    </div>
+    <div class="agent-card card-purple">
+      <div class="icon">📋</div>
+      <div class="name">Alice</div>
+      <div class="role">Product Manager</div>
+      <ul>
+        <li>Writes PRDs</li>
+        <li>Competitive analysis</li>
+        <li>User stories</li>
+        <li>Acceptance criteria</li>
+      </ul>
+    </div>
+    <div class="agent-card card-emerald">
+      <div class="icon">🏗️</div>
+      <div class="name">Bob</div>
+      <div class="role">Architect</div>
+      <ul>
+        <li>System design</li>
+        <li>API contracts</li>
+        <li>Data models</li>
+        <li>Sequence diagrams</li>
+      </ul>
+    </div>
+    <div class="agent-card card-amber">
+      <div class="icon">📊</div>
+      <div class="name">Eve</div>
+      <div class="role">Project Manager</div>
+      <ul>
+        <li>Task breakdown</li>
+        <li>Work packages</li>
+        <li>Dependencies</li>
+        <li>Sequencing</li>
+      </ul>
+    </div>
+    <div class="agent-card card-rose">
+      <div class="icon">💻</div>
+      <div class="name">Alex</div>
+      <div class="role">Engineer</div>
+      <ul>
+        <li>Writes all source code</li>
+        <li>Code review</li>
+        <li>Refactoring</li>
+        <li>Bug fixes</li>
+      </ul>
+    </div>
+    <div class="agent-card card-cyan">
+      <div class="icon">🧪</div>
+      <div class="name">Edward</div>
+      <div class="role">QA Engineer</div>
+      <ul>
+        <li>Writes test suites</li>
+        <li>Runs tests</li>
+        <li>Debugs failures</li>
+        <li>Quality assurance</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="connector">⬇</div>
+
+<!-- ── PHASE 1: MVP ── -->
+<div class="phase-section phase-mvp">
+  <div class="phase-title">
+    <h3>Phase 1 — MVP (Core Platform)</h3>
+    <span class="phase-timeline">Weeks 1–3</span>
+  </div>
+  <div class="services-grid">
+    <div class="service-card">
+      <div class="svc-name"><span class="svc-icon">👤</span> User Service</div>
+      <ul>
+        <li>Registration &amp; JWT auth with 2FA</li>
+        <li>KYC: ID upload, selfie, status tracking</li>
+        <li>Trust Score system (0-100, 4 tiers)</li>
+        <li>Profile management &amp; OTP verification</li>
+      </ul>
+    </div>
+    <div class="service-card">
+      <div class="svc-name"><span class="svc-icon">✈️</span> Trip Service</div>
+      <ul>
+        <li>Trip creation with route &amp; luggage capacity</li>
+        <li>Flight ticket upload (PDF/image)</li>
+        <li>Search by date, origin, destination</li>
+        <li>Status: Pending → Active → In-Transit → Done</li>
+      </ul>
+    </div>
+    <div class="service-card">
+      <div class="svc-name"><span class="svc-icon">📦</span> Request Service</div>
+      <ul>
+        <li>Product request creation &amp; matching</li>
+        <li>Route-based matching engine</li>
+        <li>Fee negotiation (48h window)</li>
+        <li>Request status lifecycle</li>
+      </ul>
+    </div>
+    <div class="service-card">
+      <div class="svc-name"><span class="svc-icon">💰</span> Escrow Service</div>
+      <ul>
+        <li>Stripe Connect payment holding</li>
+        <li>Multi-currency support</li>
+        <li>10-15% platform commission</li>
+        <li>Transaction limits per trust tier</li>
+      </ul>
+    </div>
+    <div class="service-card">
+      <div class="svc-name"><span class="svc-icon">🤝</span> Handoff Service</div>
+      <ul>
+        <li>QR code &amp; 6-digit PIN exchange</li>
+        <li>GPS logging (both parties within 100m)</li>
+        <li>Photo evidence at handoff</li>
+        <li>24h auto-confirm &amp; escrow release</li>
+      </ul>
+    </div>
+    <div class="service-card">
+      <div class="svc-name"><span class="svc-icon">🔔</span> Notification Service</div>
+      <ul>
+        <li>Push (Firebase), SMS (Twilio), Email (SendGrid)</li>
+        <li>Real-time alerts for all events</li>
+      </ul>
+    </div>
+    <div class="service-card">
+      <div class="svc-name"><span class="svc-icon">⭐</span> Rating Service</div>
+      <ul>
+        <li>Star rating (1-5) + text reviews</li>
+        <li>Trust score recalculation</li>
+        <li>Bidirectional reviews post-handoff</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="connector">⬇</div>
+
+<!-- ── PHASE 2: TRUST ── -->
+<div class="phase-section phase-trust">
+  <div class="phase-title">
+    <h3>Phase 2 — Trust & Verification Layer</h3>
+    <span class="phase-timeline">Weeks 4–5</span>
+  </div>
+  <div class="services-grid">
+    <div class="service-card">
+      <div class="svc-name"><span class="svc-icon">🔍</span> Verification Service <span class="tag tag-new">NEW</span></div>
+      <ul>
+        <li>Flight ticket OCR extraction</li>
+        <li>Aviation API verification (AviationStack, FlightAware)</li>
+        <li>Name matching vs govt ID (>95% fuzzy)</li>
+        <li>Receipt OCR &amp; price validation</li>
+        <li>Post-departure flight tracking</li>
+      </ul>
+    </div>
+    <div class="service-card">
+      <div class="svc-name"><span class="svc-icon">💬</span> Secure Chat Service <span class="tag tag-new">NEW</span></div>
+      <ul>
+        <li>WebSocket real-time messaging</li>
+        <li>Content filtering (phones, URLs, payment info)</li>
+        <li>Strike system (warn → suspend → ban)</li>
+        <li>Read receipts &amp; typing indicators</li>
+      </ul>
+    </div>
+    <div class="service-card">
+      <div class="svc-name"><span class="svc-icon">⚖️</span> Dispute Service <span class="tag tag-new">NEW</span></div>
+      <ul>
+        <li>Dispute filing within 24h of handoff</li>
+        <li>48h evidence collection window</li>
+        <li>AI-powered auto-review for clear-cut cases</li>
+        <li>Human escalation (72h target)</li>
+        <li>Binding decisions + one appeal</li>
+      </ul>
+    </div>
+    <div class="service-card">
+      <div class="svc-name"><span class="svc-icon">🔎</span> Search Service <span class="tag tag-new">NEW</span></div>
+      <ul>
+        <li>Elasticsearch integration</li>
+        <li>Full-text + geo-based search</li>
+        <li>Faceted filtering (trust tier, price, category)</li>
+        <li>Real-time index updates</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="connector">⬇</div>
+
+<!-- ── PHASE 3: SCALE ── -->
+<div class="phase-section phase-scale">
+  <div class="phase-title">
+    <h3>Phase 3 — Scale (Delivery Agents & Fraud Prevention)</h3>
+    <span class="phase-timeline">Weeks 6–8</span>
+  </div>
+  <div class="services-grid">
+    <div class="service-card">
+      <div class="svc-name"><span class="svc-icon">🚚</span> Delivery Agent Service <span class="tag tag-new">NEW</span></div>
+      <ul>
+        <li>Agent onboarding: KYC, background check, vehicle</li>
+        <li>3-tier sourcing (freelance, partner, hubs)</li>
+        <li>8-digit OTP handoff + quality inspection</li>
+        <li>Last-mile GPS tracking</li>
+        <li>Rejection handling: auction, re-inspect, dispute, renegotiate</li>
+      </ul>
+    </div>
+    <div class="service-card">
+      <div class="svc-name"><span class="svc-icon">🛡️</span> Chargeback Prevention <span class="tag tag-new">NEW</span></div>
+      <ul>
+        <li>Layer 1: 3DS2, Stripe Radar, device fingerprinting</li>
+        <li>Layer 2: Auto evidence bundle &amp; PDF generation</li>
+        <li>Layer 3: Delayed payouts (7d / 3d / 24h by tier)</li>
+        <li>Layer 4: Friendly fraud detection + blacklisting</li>
+        <li>Layer 5: UX-based prevention</li>
+        <li>Layer 6: Chargebacks911, Signifyd, Ethoca, Verifi</li>
+      </ul>
+    </div>
+    <div class="service-card">
+      <div class="svc-name"><span class="svc-icon">🕵️</span> Fraud Detection Service <span class="tag tag-new">NEW</span></div>
+      <ul>
+        <li>Device fingerprint role separation</li>
+        <li>IP monitoring &amp; anomaly detection</li>
+        <li>Transaction velocity checks</li>
+        <li>AML screening (>$1,000 txns)</li>
+        <li>Collusion &amp; account takeover detection</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="connector">⬇</div>
+
+<!-- ── PHASE 4: GROWTH ── -->
+<div class="phase-section phase-growth">
+  <div class="phase-title">
+    <h3>Phase 4 — Growth & Enterprise</h3>
+    <span class="phase-timeline">Weeks 9–12</span>
+  </div>
+  <div class="services-grid">
+    <div class="service-card">
+      <div class="svc-name"><span class="svc-icon">🛡️</span> Insurance Service <span class="tag tag-new">NEW</span></div>
+      <ul>
+        <li>Per-transaction cargo insurance</li>
+        <li>Supplemental insurance (>$500 items)</li>
+        <li>Claim filing linked to disputes</li>
+        <li>Premium calc by value, route, trust</li>
+      </ul>
+    </div>
+    <div class="service-card">
+      <div class="svc-name"><span class="svc-icon">🏦</span> Financial Services <span class="tag tag-new">NEW</span></div>
+      <ul>
+        <li>Traveler loans against locked escrow</li>
+        <li>Pre-trip purchase advances</li>
+        <li>Platform-based credit scoring</li>
+        <li>Auto-repayment from escrow release</li>
+      </ul>
+    </div>
+    <div class="service-card">
+      <div class="svc-name"><span class="svc-icon">🏢</span> B2B Enterprise <span class="tag tag-new">NEW</span></div>
+      <ul>
+        <li>Corporate accounts + team management</li>
+        <li>Bulk requests &amp; volume pricing</li>
+        <li>Corporate KYC &amp; invoicing</li>
+        <li>ERP/procurement API integration</li>
+      </ul>
+    </div>
+    <div class="service-card">
+      <div class="svc-name"><span class="svc-icon">🤖</span> AI Customer Support <span class="tag tag-new">NEW</span></div>
+      <ul>
+        <li>L1 chatbot for common queries</li>
+        <li>Escalation to human support</li>
+        <li>Multi-language (EN, ES, HI, FR, AR)</li>
+        <li>Sentiment analysis &amp; auto-categorization</li>
+      </ul>
+    </div>
+    <div class="service-card">
+      <div class="svc-name"><span class="svc-icon">📈</span> Analytics & Intelligence <span class="tag tag-new">NEW</span></div>
+      <ul>
+        <li>Route demand forecasting</li>
+        <li>Dynamic pricing suggestions</li>
+        <li>Recommendation engine</li>
+        <li>Platform health dashboard</li>
+      </ul>
+    </div>
+    <div class="service-card">
+      <div class="svc-name"><span class="svc-icon">🌍</span> Multi-Country Expansion <span class="tag tag-new">NEW</span></div>
+      <ul>
+        <li>Country-specific compliance rules</li>
+        <li>Local payment methods (UPI, iDEAL, etc.)</li>
+        <li>Multi-currency wallet</li>
+        <li>Customs declaration guidance</li>
+      </ul>
+    </div>
+    <div class="service-card">
+      <div class="svc-name"><span class="svc-icon">⚙️</span> Admin Dashboard <span class="tag tag-new">NEW</span></div>
+      <ul>
+        <li>Trust &amp; Safety panel</li>
+        <li>User &amp; agent management</li>
+        <li>Dispute &amp; KYC review queues</li>
+        <li>Financial reports &amp; system monitoring</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<!-- ── Legend ── -->
+<div class="legend">
+  <div class="legend-item"><div class="legend-dot" style="background:#2563eb;"></div>Phase 1 — MVP</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#7c3aed;"></div>Phase 2 — Trust</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#ea580c;"></div>Phase 3 — Scale</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#10b981;"></div>Phase 4 — Growth</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#065f46;"></div><span class="tag tag-new" style="margin:0;">NEW</span> = New Service</div>
+</div>
+
+</body>
+</html>
